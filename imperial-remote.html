@@ -307,12 +307,12 @@
     <button class="btn quiet" id="btnInstall" type="button" hidden style="width:100%;margin-top:6px">Install as an app</button>
     <details id="assignDetails">
       <summary>MIDI assignments</summary>
-      <p>Channel and controller number for each control. Defaults are copied from the TouchOSC template.</p>
+      <p>Channel and controller number for each control. The default values follow Tone King’s MIDI CC quick reference.</p>
       <table>
         <thead><tr><th>Control</th><th>Channel</th><th>CC</th></tr></thead>
         <tbody id="assignBody"></tbody>
       </table>
-      <button class="btn quiet" id="btnReset" type="button">Restore template defaults</button>
+      <button class="btn quiet" id="btnReset" type="button">Restore default values</button>
     </details>
     <details id="testDetails">
       <summary>MIDI test</summary>
@@ -343,36 +343,36 @@
 /* ------------------------------------------------------------------
    Control map, taken from ToneKingImperialPreamp-Portrait.tosc
    Every control sends a Control Change. ch is 1-16.
-   Selector values are the 0-127 numbers the template sends.
+   Selector values are the numbers sent for each option.
 ------------------------------------------------------------------ */
 const SECTIONS = [
   { title: "HF Comp", controls: [
-    { id: "hfcomp", name: "HF Comp", type: "select", cc: 29, ch: 4,
-      options: [["On",127],["Off",0]] }
+    { id: "hfcomp", name: "HF Comp", type: "select", cc: 29, ch: 1,
+      options: [["On",1],["Off",0]] }
   ]},
   { title: "High pass filter", controls: [
     { id: "hpf", name: "High pass filter", type: "select", cc: 33, ch: 1,
-      options: [["40 Hz",0],["110 Hz",64],["180 Hz",127]] }
+      options: [["40 Hz",0],["110 Hz",1],["180 Hz",2]] }
   ]},
   { title: "Low pass filter", controls: [
     { id: "lpf", name: "Low pass filter", type: "select", cc: 30, ch: 1,
-      options: [["15 kHz",0],["10 kHz",64],["5 kHz",127]] }
+      options: [["15 kHz",0],["10 kHz",1],["5 kHz",2]] }
   ]},
   { title: "Impulse responses", controls: [
     { id: "irmode", name: "Impulse responses", type: "select", cc: 27, ch: 1,
-      options: [["On",0],["Bypass",127]] },
+      options: [["On",0],["Bypass",1]] },
     { id: "irsel", name: "IR select", type: "select", cc: 28, ch: 1,
-      options: [["1",0],["2",64],["3",127]] }
+      options: [["1",0],["2",1],["3",2]] }
   ]},
   { title: "Reverb", controls: [
-    { id: "revon", name: "Reverb on", type: "toggle", label: "On", cc: 31, ch: 1, on: 127, off: 0 },
+    { id: "revon", name: "Reverb on", type: "toggle", label: "On", cc: 31, ch: 1, on: 1, off: 0 },
     { id: "revtype", name: "Reverb type", type: "select", cc: 34, ch: 1,
       options: [["Spring",0],["Ambient",1],["Room",2],["Plate",3],["Hybrid",4]] },
     { id: "revlvl", name: "Reverb Low/Mid/High", type: "select", cc: 35, ch: 1,
       options: [["Low",0],["Mid",1],["High",2]] }
   ]},
   { title: "Tremolo", controls: [
-    { id: "tremon", name: "Tremolo on", type: "toggle", label: "On", cc: 32, ch: 1, on: 127, off: 0 },
+    { id: "tremon", name: "Tremolo on", type: "toggle", label: "On", cc: 32, ch: 1, on: 1, off: 0 },
     { id: "tremmode", name: "Tremolo Mono/Low/Mid/High", type: "select", cc: 36, ch: 1,
       options: [["Mono",0],["Low",1],["Mid",2],["High",3]] }
   ]}
@@ -412,7 +412,7 @@ function loadStore(){
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch(e){}
   for (const c of ALL){
-    const s = saved.cfg && saved.cfg[c.id];
+    const s = saved.cfgVersion === 2 && saved.cfg && saved.cfg[c.id];
     cfg[c.id] = {
       cc: s && Number.isInteger(s.cc) ? clamp(s.cc,0,127) : c.cc,
       ch: s && Number.isInteger(s.ch) ? clamp(s.ch,1,16) : c.ch
@@ -427,7 +427,7 @@ function loadStore(){
   presets = Array.isArray(saved.presets) ? saved.presets.map(sanitizePreset).filter(Boolean).slice(0, MAX_PRESETS) : [];
 }
 function saveStore(){
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({cfg, state, lastPort, settings, presets})); } catch(e){}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({cfgVersion: 2, cfg, state, lastPort, settings, presets})); } catch(e){}
 }
 function setLast(t){ $("last").textContent = t; }
 function clamp(n,a,b){ return Math.min(b, Math.max(a, n)); }
@@ -754,7 +754,7 @@ function buildAssign(){
 $("btnReset").addEventListener("click", () => {
   for (const c of ALL) cfg[c.id] = { cc: c.cc, ch: c.ch };
   saveStore(); buildAssign();
-  $("last").textContent = "MIDI assignments restored to the template defaults.";
+  $("last").textContent = "MIDI assignments restored to the default values.";
 });
 $("btnClear").addEventListener("click", () => {
   for (const c of ALL) state[c.id] = null;
