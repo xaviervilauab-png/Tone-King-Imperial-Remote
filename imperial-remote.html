@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d1e1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Imperial Remote">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Imperial Preamp Remote</title>
+<style>
+  :root{
+    --tolex:#1d1e1c;
+    --plate-top:#e4e1d5;
+    --plate-bot:#c8c5b8;
+    --ink:#24231e;
+    --ink-soft:#5a584d;
+    --key-top:#3b3b37;
+    --key-bot:#232320;
+    --cream:#eadfbf;
+    --ruby:#ff3a2c;
+    --ruby-dim:#4a1a16;
+    --go:#3dff8a;
+    --go-dim:#173a26;
+    --font:"Avenir Next Condensed","Futura","Trebuchet MS","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--tolex)}
+  body{
+    margin:0;min-height:100vh;font-family:var(--font);color:var(--cream);
+    background-color:var(--tolex);
+    background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.2px);
+    background-size:5px 5px;
+    padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+    -webkit-user-select:none;user-select:none;
+  }
+  main{max-width:560px;margin:0 auto;display:grid;gap:14px}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 4px 2px;border-bottom:2px solid var(--cream)}
+  header h1{margin:0;font-size:30px;font-weight:600;letter-spacing:.01em;line-height:1}
+  header p{margin:4px 0 8px;font-size:13px;color:#b9b093}
+  .badge{display:flex;align-items:center;gap:8px;font:inherit;font-size:13px;color:inherit;background:none;border:0;padding:6px 0;margin-bottom:2px;white-space:nowrap;cursor:pointer}
+
+  .plate{
+    position:relative;border-radius:7px;padding:16px 16px 18px;color:var(--ink);
+    background:linear-gradient(180deg,var(--plate-top),var(--plate-bot));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.15),0 6px 14px rgba(0,0,0,.55);
+  }
+  .plate::before,.plate::after{
+    content:"";position:absolute;top:8px;width:7px;height:7px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,#9b988b 60%,#6e6c62);
+    box-shadow:0 1px 1px rgba(0,0,0,.4);
+  }
+  .plate::before{left:8px}.plate::after{right:8px}
+  .plate h2{
+    display:flex;align-items:center;gap:10px;margin:0 0 12px;
+    font-size:17px;font-weight:600;letter-spacing:.02em;
+  }
+  .plate h2::after{content:"";flex:1;height:2px;background:var(--ink);opacity:.55}
+  .row{display:grid;gap:6px}
+  .row + .row{margin-top:12px}
+  .row-label{font-size:13px;color:var(--ink-soft);font-weight:600}
+
+  .keys{display:grid;gap:7px}
+  .key{
+    appearance:none;border:0;cursor:pointer;font:inherit;color:var(--cream);
+    min-height:60px;padding:10px 4px 8px;border-radius:5px;
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;
+    font-size:15px;font-weight:600;line-height:1.1;text-align:center;
+    background:linear-gradient(180deg,var(--key-top),var(--key-bot));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #0b0b0a,0 5px 6px rgba(0,0,0,.35);
+    transition:transform .06s,box-shadow .06s;
+    touch-action:manipulation;
+  }
+  .key[aria-pressed="true"]{
+    transform:translateY(2px);
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 1px 0 #0b0b0a;
+    background:linear-gradient(180deg,#2c2c29,#222220);
+  }
+  .key:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #1a6bff;outline-offset:2px}
+  .jewel{
+    width:11px;height:11px;border-radius:50%;background:var(--ruby-dim);
+    box-shadow:inset 0 0 0 1px #000,0 0 0 2px #77746a;
+    transition:background .1s,box-shadow .1s;
+  }
+  .key[aria-pressed="true"] .jewel{
+    background:radial-gradient(circle at 35% 30%,#ffc2b9,var(--ruby) 55%,#a1160c);
+    box-shadow:inset 0 0 0 1px #5b0a05,0 0 0 2px #77746a,0 0 9px 3px rgba(255,58,44,.75);
+  }
+  .jewel.go{background:var(--go-dim)}
+  .jewel.go.lit{
+    background:radial-gradient(circle at 35% 30%,#d4ffe5,var(--go) 55%,#0f9b4b);
+    box-shadow:inset 0 0 0 1px #05361a,0 0 0 2px #77746a,0 0 9px 3px rgba(61,255,138,.6);
+  }
+  header .jewel{box-shadow:inset 0 0 0 1px #000,0 0 0 2px #6a675c}
+  header .jewel.go.lit{box-shadow:inset 0 0 0 1px #05361a,0 0 0 2px #6a675c,0 0 9px 3px rgba(61,255,138,.6)}
+
+  .toggle-row{display:grid;grid-template-columns:1fr}
+  .toggle-row .key{flex-direction:row;justify-content:center;min-height:52px;font-size:17px}
+
+  /* connection */
+  .conn-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{
+    appearance:none;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:15px;
+    color:var(--cream);padding:13px 8px;border-radius:5px;min-height:48px;
+    background:linear-gradient(180deg,var(--key-top),var(--key-bot));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #0b0b0a;
+    touch-action:manipulation;
+  }
+  .btn:active{transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 1px 0 #0b0b0a}
+  .btn.quiet{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(36,35,30,.5);font-weight:500}
+  .btn.quiet:active{transform:none;background:rgba(0,0,0,.08)}
+  .status{margin:12px 0 0;font-size:15px;line-height:1.35;min-height:2.7em}
+  .status.warn{color:#8a1d12;font-weight:600}
+  select,input[type=number]{
+    font:inherit;font-size:16px;color:var(--ink);background:#f4f2ea;border:2px solid rgba(36,35,30,.55);
+    border-radius:4px;padding:8px;min-height:44px;width:100%;
+  }
+  .port-pick{margin-top:10px}
+  .port-pick[hidden]{display:none}
+  .flash{animation:flash .7s 2}
+  @keyframes flash{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 4px #ff3a2c,0 6px 14px rgba(0,0,0,.55)}}
+
+  details{margin-top:12px}
+  summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
+  details p,details li{font-size:14px;line-height:1.45;color:var(--ink)}
+  details ul{padding-left:18px;margin:6px 0}
+
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .last{margin:12px 2px 0;font-size:14px;color:#b9b093;min-height:1.3em;font-variant-numeric:tabular-nums}
+
+  table{width:100%;border-collapse:collapse;margin:8px 0 12px}
+  th{font-size:13px;text-align:left;color:var(--ink-soft);font-weight:600;padding:0 6px 4px 0}
+  td{padding:4px 6px 4px 0;font-size:14px;vertical-align:middle}
+  td:first-child{width:46%}
+  td input[type=number],td select{min-height:40px;padding:5px 8px}
+
+  .col{display:contents}
+  .tools-plate{order:20}
+  .last{order:21}
+  .badge:focus-visible{outline:3px solid #1a6bff;outline-offset:2px}
+
+  /* Landscape: three columns, compact keys, connection strip hides once connected */
+  @media (orientation:landscape) and (min-width:600px){
+    body{padding-bottom:max(48px,calc(env(safe-area-inset-bottom) + 40px))}
+    main{max-width:1180px;grid-template-columns:1fr 1fr 1.3fr;gap:10px;align-items:start}
+    header{grid-column:1/-1;align-items:center;padding:0 4px 6px}
+    header h1{font-size:22px}
+    header p{display:none}
+    .badge{margin:0}
+    #connPlate{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px}
+    #connPlate h2{margin:0;flex:none}
+    #connPlate h2::after{display:none}
+    #connPlate .conn-buttons{width:300px;flex:none}
+    #connPlate .port-pick{margin:0;width:220px}
+    #connPlate .status{flex:1 1 220px;margin:0;min-height:0}
+    #connPlate details{flex-basis:100%;margin:0}
+    body.connected:not(.show-conn) #connPlate{display:none}
+    .col{display:flex;flex-direction:column;gap:10px;min-width:0}
+    .plate{padding:10px 12px 12px}
+    .plate h2{margin:0 0 7px;font-size:15px}
+    .row + .row{margin-top:8px}
+    .keys{gap:6px}
+    .key{min-height:46px;padding:6px 3px 5px;gap:5px;font-size:14px}
+    .toggle-row .key{min-height:40px;font-size:15px}
+    .keys.many .key{font-size:12px;padding-inline:1px}
+    .tools-plate{grid-column:1/-1}
+    #presetsPlate{grid-column:1/-1}
+    body.stage .key{min-height:60px;font-size:16px}
+    body.stage .toggle-row .key{min-height:54px}
+    body.stage .keys.many .key{font-size:13px}
+    .last{
+      position:fixed;left:0;right:0;bottom:0;margin:0;z-index:5;
+      padding:7px max(14px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+      background:rgba(29,30,28,.95);border-top:1px solid #444;
+    }
+    .last:empty{display:none}
+  }
+
+
+  /* header extras */
+  header{flex-wrap:wrap;order:-3}
+  .hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+  .chip{
+    appearance:none;font:inherit;font-size:14px;font-weight:600;color:var(--cream);background:transparent;
+    border:2px solid rgba(234,223,191,.55);border-radius:5px;padding:6px 12px;min-height:36px;cursor:pointer;touch-action:manipulation;
+  }
+  .chip[aria-pressed="true"]{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+  .chip:disabled{opacity:.45;cursor:default}
+  .chip:focus-visible{outline:3px solid #1a6bff;outline-offset:2px}
+  .chip.lock{--p:0;background-image:linear-gradient(90deg,rgba(255,58,44,.6) calc(var(--p) * 100%),transparent 0);-webkit-touch-callout:none}
+  body.locked .chip.lock{border-color:var(--ruby);color:#ffd9d4}
+
+  /* ordering: header, connection, (stage: presets/program), controls, presets, program, tools */
+  #connPlate{order:-2}
+  #presetsPlate{order:10}
+
+  /* presets / program change / options */
+  .hint{font-size:13px;line-height:1.4;color:var(--ink-soft);margin:8px 0 0}
+  .presets{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .btn.small{min-height:40px;padding:6px 12px;font-size:14px}
+  .saverow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+  .saverow input[type=text],.prow input[type=text]{
+    font:inherit;font-size:16px;color:var(--ink);background:#f4f2ea;border:2px solid rgba(36,35,30,.55);
+    border-radius:4px;padding:8px;min-height:44px;width:100%;min-width:0;
+  }
+  .prow{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin-top:8px}
+  .prow input[type=text]{min-height:40px;padding:5px 8px}
+  .opt{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;font-weight:500;margin-top:4px;cursor:pointer}
+  .opt input{width:22px;height:22px;flex:none;accent-color:#24231e}
+  .opt small{display:block;color:var(--ink-soft);font-size:12.5px;font-weight:400}
+  .testgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:8px}
+  #tSliderWrap[hidden],#tD2Wrap[hidden]{display:none}
+
+  /* locked */
+  body.locked .plate{pointer-events:none;opacity:.55}
+
+  /* stage mode: big keys, no setup panels */
+  body.stage .tools-plate,body.stage .manage{display:none}
+  body.stage #presetsPlate.empty{display:none}
+  body.stage #presetsPlate{order:-1}
+  body.stage.connected:not(.show-conn) #connPlate{display:none}
+  body.stage .key{min-height:78px;font-size:18px}
+  body.stage .toggle-row .key{min-height:68px;font-size:20px}
+  body.stage .keys.many .key{font-size:14px}
+  body.stage .plate h2{font-size:19px}
+
+  @media (prefers-reduced-motion:reduce){
+    .key,.jewel{transition:none}
+    .flash{animation:none;outline:4px solid #ff3a2c}
+  }
+  @media (max-width:360px){
+    .key{font-size:13px}
+    header h1{font-size:26px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Imperial Preamp</h1>
+      <p>MIDI remote for the Tone King pedal</p>
+    </div>
+    <div class="hdr-right">
+      <button class="chip" id="btnStage" type="button" aria-pressed="false">Stage mode</button>
+      <button class="chip lock" id="btnLock" type="button" hidden>Lock</button>
+    <button class="badge" id="badge" type="button" title="Show or hide the connection panel"><span class="jewel go" id="badgeLamp"></span><span id="badgeText" aria-live="polite">Not connected</span></button>
+    </div>
+  </header>
+
+  <section class="plate" id="connPlate" aria-labelledby="connTitle">
+    <h2 id="connTitle">Connection</h2>
+    <div class="conn-buttons">
+      <button class="btn" id="btnUsb" type="button">USB-C</button>
+      <button class="btn" id="btnBle" type="button">Bluetooth</button>
+    </div>
+    <div class="port-pick" id="portPick" hidden>
+      <label class="row-label" for="portSelect">MIDI output</label>
+      <select id="portSelect"></select>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite">Choose USB-C or Bluetooth to connect to the pedal.</p>
+    <button class="btn quiet" id="btnDisc" type="button" hidden>Disconnect</button>
+    <details>
+      <summary>Connection help</summary>
+      <ul>
+        <li><strong>Android:</strong> use Chrome. USB-C needs the pedal plugged into the phone with a USB-C cable (an OTG adapter if your cable needs one). Bluetooth needs a BLE-MIDI adapter on the pedal's MIDI input, in pairing mode.</li>
+        <li><strong>iPhone and iPad:</strong> Safari does not support Web MIDI or Web Bluetooth, so this page cannot connect there. A browser that adds Web Bluetooth, such as Bluefy, can use the Bluetooth button.</li>
+        <li>The page must be opened over https (or as a local file on Android Chrome). Chrome asks for permission the first time.</li>
+        <li>The pedal does not report its settings back, so a lamp lights only for what you have sent from this app.</li>
+      </ul>
+    </details>
+  </section>
+
+  <div id="sections" style="display:contents"></div>
+
+  <section class="plate" id="presetsPlate" aria-labelledby="presetsTitle">
+    <h2 id="presetsTitle">Presets</h2>
+    <p class="hint" id="presetEmpty">No presets yet. Set the controls the way you like them, then save them under Manage presets.</p>
+    <div class="keys presets" id="presetList"></div>
+    <details class="manage">
+      <summary>Manage presets</summary>
+      <div class="saverow">
+        <input type="text" id="presetName" maxlength="24" placeholder="Preset name" aria-label="Preset name">
+        <button class="btn small" id="btnSavePreset" type="button">Save current</button>
+      </div>
+      <div id="manageList"></div>
+      <div class="tools" style="margin-top:10px">
+        <button class="btn quiet small" id="btnExport" type="button">Export to file</button>
+        <button class="btn quiet small" id="btnImport" type="button">Import from file</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <p class="hint" id="presetMsg" role="status"></p>
+    </details>
+  </section>
+
+  <section class="plate tools-plate" aria-labelledby="toolsTitle">
+    <h2 id="toolsTitle">Tools</h2>
+    <div class="tools">
+      <button class="btn" id="btnSendAll" type="button">Send all settings</button>
+      <button class="btn quiet" id="btnClear" type="button">Clear lamps</button>
+    </div>
+    <label class="opt"><input type="checkbox" id="optAuto"><span>Send my settings when the pedal connects</span></label>
+    <label class="opt"><input type="checkbox" id="optWake"><span>Keep the screen awake<small id="wakeNote"></small></span></label>
+    <button class="btn quiet" id="btnInstall" type="button" hidden style="width:100%;margin-top:6px">Install as an app</button>
+    <details id="assignDetails">
+      <summary>MIDI assignments</summary>
+      <p>Channel and controller number for each control. Defaults are copied from the TouchOSC template.</p>
+      <table>
+        <thead><tr><th>Control</th><th>Channel</th><th>CC</th></tr></thead>
+        <tbody id="assignBody"></tbody>
+      </table>
+      <button class="btn quiet" id="btnReset" type="button">Restore template defaults</button>
+    </details>
+    <details id="testDetails">
+      <summary>MIDI test</summary>
+      <div class="testgrid">
+        <div><label class="row-label" for="tCh">Channel</label><select id="tCh"></select></div>
+        <div><label class="row-label" for="tType">Message</label>
+          <select id="tType"><option value="cc">Control change</option><option value="pc">Program change</option></select></div>
+        <div><label class="row-label" for="tD1" id="tD1Label">Controller (0 to 127)</label>
+          <input type="number" id="tD1" min="0" max="127" value="0" inputmode="numeric"></div>
+        <div id="tD2Wrap"><label class="row-label" for="tD2">Value (0 to 127)</label>
+          <input type="number" id="tD2" min="0" max="127" value="0" inputmode="numeric"></div>
+      </div>
+      <div id="tSliderWrap">
+        <input type="range" id="tSlider" min="0" max="127" value="0" aria-label="Value slider" style="width:100%;margin-top:10px">
+        <label class="opt"><input type="checkbox" id="tLive"><span>Send while dragging</span></label>
+      </div>
+      <button class="btn" id="tSend" type="button" style="width:100%;margin-top:8px">Send test message</button>
+      <p class="hint">Test messages don&rsquo;t change the lamps.</p>
+    </details>
+  </section>
+
+  <p class="last" id="last" aria-live="polite"></p>
+</main>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------
+   Control map, taken from ToneKingImperialPreamp-Portrait.tosc
+   Every control sends a Control Change. ch is 1-16.
+   Selector values are the 0-127 numbers the template sends.
+------------------------------------------------------------------ */
+const SECTIONS = [
+  { title: "HF Comp", controls: [
+    { id: "hfcomp", name: "HF Comp", type: "select", cc: 29, ch: 4,
+      options: [["On",127],["Off",0]] }
+  ]},
+  { title: "High pass filter", controls: [
+    { id: "hpf", name: "High pass filter", type: "select", cc: 33, ch: 1,
+      options: [["40 Hz",0],["110 Hz",64],["180 Hz",127]] }
+  ]},
+  { title: "Low pass filter", controls: [
+    { id: "lpf", name: "Low pass filter", type: "select", cc: 30, ch: 1,
+      options: [["15 kHz",0],["10 kHz",64],["5 kHz",127]] }
+  ]},
+  { title: "Impulse responses", controls: [
+    { id: "irmode", name: "Impulse responses", type: "select", cc: 27, ch: 1,
+      options: [["On",0],["Bypass",127]] },
+    { id: "irsel", name: "IR select", type: "select", cc: 28, ch: 1,
+      options: [["1",0],["2",64],["3",127]] }
+  ]},
+  { title: "Reverb", controls: [
+    { id: "revon", name: "Reverb on", type: "toggle", label: "On", cc: 31, ch: 1, on: 127, off: 0 },
+    { id: "revtype", name: "Reverb type", type: "select", cc: 34, ch: 1,
+      options: [["Spring",0],["Ambient",1],["Room",2],["Plate",3],["Hybrid",4]] },
+    { id: "revlvl", name: "Reverb Low/Mid/High", type: "select", cc: 35, ch: 1,
+      options: [["Low",0],["Mid",1],["High",2]] }
+  ]},
+  { title: "Tremolo", controls: [
+    { id: "tremon", name: "Tremolo on", type: "toggle", label: "On", cc: 32, ch: 1, on: 127, off: 0 },
+    { id: "tremmode", name: "Tremolo Mono/Low/Mid/High", type: "select", cc: 36, ch: 1,
+      options: [["Mono",0],["Low",1],["Mid",2],["High",3]] }
+  ]}
+];
+const ALL = SECTIONS.flatMap(s => s.controls);
+
+/* ------------------------------------------------------------------
+   Persistence (guarded: storage can be empty or unavailable)
+------------------------------------------------------------------ */
+const STORE_KEY = "imperialRemote.v1";
+let cfg = {};    // id -> {cc, ch}
+let state = {};  // id -> option index | boolean | null
+let lastPort = "";
+const MAX_PRESETS = 24;
+const settings = { autoSend:false, wake:false, stage:false };
+let presets = [];            // [{id, name, state}]
+let presetBtns = [];         // [[preset, button]]
+let locked = false;
+
+function sanitizeState(src){
+  const out = {};
+  for (const c of ALL){
+    const v = src ? src[c.id] : null;
+    out[c.id] = (c.type === "toggle")
+      ? (typeof v === "boolean" ? v : null)
+      : (Number.isInteger(v) && v >= 0 && v < c.options.length ? v : null);
+  }
+  return out;
+}
+function sanitizePreset(p){
+  if (!p || typeof p.name !== "string") return null;
+  const name = p.name.trim().slice(0,24) || "Preset";
+  return { id: (typeof p.id === "string" && p.id) || (Date.now().toString(36) + Math.random().toString(36).slice(2,6)), name, state: sanitizeState(p.state) };
+}
+
+function loadStore(){
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch(e){}
+  for (const c of ALL){
+    const s = saved.cfg && saved.cfg[c.id];
+    cfg[c.id] = {
+      cc: s && Number.isInteger(s.cc) ? clamp(s.cc,0,127) : c.cc,
+      ch: s && Number.isInteger(s.ch) ? clamp(s.ch,1,16) : c.ch
+    };
+    const st = saved.state ? saved.state[c.id] : null;
+    state[c.id] = (c.type === "toggle")
+      ? (typeof st === "boolean" ? st : null)
+      : (Number.isInteger(st) && st >= 0 && st < c.options.length ? st : null);
+  }
+  lastPort = saved.lastPort || "";
+  if (saved.settings) for (const k of Object.keys(settings)) if (typeof saved.settings[k] === "boolean") settings[k] = saved.settings[k];
+  presets = Array.isArray(saved.presets) ? saved.presets.map(sanitizePreset).filter(Boolean).slice(0, MAX_PRESETS) : [];
+}
+function saveStore(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({cfg, state, lastPort, settings, presets})); } catch(e){}
+}
+function setLast(t){ $("last").textContent = t; }
+function clamp(n,a,b){ return Math.min(b, Math.max(a, n)); }
+
+/* ------------------------------------------------------------------
+   Transport: Web MIDI (USB) or Web Bluetooth (BLE-MIDI)
+------------------------------------------------------------------ */
+const BLE_SERVICE = "03b80e5a-ede8-4b33-a751-6ce34ec4c700";
+const BLE_CHAR    = "7772e5db-3868-4112-a1a9-f2669d106bf3";
+
+let transport = null;   // {kind, name, send(bytes), close()}
+let midiAccess = null;
+let bleDevice = null;
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function setStatus(text, warn){
+  const el = $("status");
+  el.textContent = text;
+  el.classList.toggle("warn", !!warn);
+}
+function renderConnection(){
+  const on = !!transport;
+  $("badgeLamp").classList.toggle("lit", on);
+  $("badgeText").textContent = on ? (transport.kind === "usb" ? "USB" : "Bluetooth") : "Not connected";
+  $("btnDisc").hidden = !on;
+  document.body.classList.toggle("connected", on);
+  if (!on) document.body.classList.remove("show-conn");
+}
+function setTransport(t){
+  transport = t;
+  renderConnection();
+  if (t){
+    setStatus("Connected to " + t.name + (t.kind === "usb" ? " over USB." : " over Bluetooth."));
+    if (settings.autoSend){
+      setTimeout(() => {
+        if (transport !== t) return;
+        const n = sendAllState();
+        if (n) setLast("Sent " + n + " saved settings on connect.");
+      }, 500);
+    }
+  }
+}
+
+/* ---- USB / system MIDI ---- */
+async function connectUsb(){
+  if (!navigator.requestMIDIAccess){
+    setStatus("This browser has no Web MIDI. Use Chrome on Android for USB-C.", true);
+    return;
+  }
+  try {
+    midiAccess = await navigator.requestMIDIAccess({sysex:false});
+  } catch(e){
+    setStatus("MIDI access was blocked. Allow it in the browser prompt or site settings, then try again.", true);
+    return;
+  }
+  midiAccess.onstatechange = () => refreshPorts(false);
+  refreshPorts(true);
+}
+function refreshPorts(userAction){
+  if (!midiAccess) return;
+  const outs = [...midiAccess.outputs.values()];
+  const sel = $("portSelect");
+  const prev = sel.value;
+  sel.innerHTML = "";
+  outs.forEach(o => {
+    const opt = document.createElement("option");
+    opt.value = o.id; opt.textContent = o.name || ("MIDI output " + o.id);
+    sel.appendChild(opt);
+  });
+  $("portPick").hidden = outs.length < 2;
+  if (!outs.length){
+    if (transport && transport.kind === "usb") setTransport(null);
+    const ins = [...midiAccess.inputs.values()].map(i => i.name || i.id);
+    if (userAction || !transport) setStatus(
+      "The browser sees no MIDI output (inputs seen: " + (ins.length ? ins.join(", ") : "none") + "). " +
+      "If the pedal is plugged in and powered, its USB-C port is probably not a standard MIDI port. " +
+      "A USB MIDI cable into the pedal's 5-pin MIDI IN will work.", true);
+    return;
+  }
+  // keep current port if still present; otherwise remembered name; otherwise first
+  let chosen = outs.find(o => o.id === prev)
+            || outs.find(o => o.name === lastPort)
+            || outs[0];
+  sel.value = chosen.id;
+  if (transport && transport.kind === "usb" && transport.id === chosen.id) return;
+  useUsbPort(chosen);
+}
+function useUsbPort(out){
+  lastPort = out.name || ""; saveStore();
+  setTransport({
+    kind:"usb", id: out.id, name: out.name || "MIDI output",
+    send: async b => out.send(b),
+    close: () => {}
+  });
+}
+$("portSelect").addEventListener("change", e => {
+  const out = midiAccess && midiAccess.outputs.get(e.target.value);
+  if (out) useUsbPort(out);
+});
+
+/* ---- Bluetooth LE MIDI ---- */
+function blePacket(bytes){
+  const ts = Date.now() & 0x1FFF;
+  return new Uint8Array([0x80 | (ts >> 7), 0x80 | (ts & 0x7F), ...bytes]);
+}
+async function connectBle(){
+  if (!navigator.bluetooth){
+    setStatus("This browser has no Web Bluetooth. Use Chrome on Android.", true);
+    return;
+  }
+  setStatus("Looking for Bluetooth MIDI devices…");
+  try {
+    if (!bleDevice){
+      bleDevice = await navigator.bluetooth.requestDevice({ filters: [{ services: [BLE_SERVICE] }] });
+      bleDevice.addEventListener("gattserverdisconnected", onBleDrop);
+    }
+    await openBle();
+  } catch(e){
+    if (e && e.name === "NotFoundError") setStatus("No Bluetooth device was chosen.", true);
+    else setStatus("Bluetooth connection failed: " + (e && e.message ? e.message : e), true);
+    if (!transport) bleDevice = null;
+  }
+}
+async function openBle(){
+  const server = await bleDevice.gatt.connect();
+  const svc = await server.getPrimaryService(BLE_SERVICE);
+  const ch = await svc.getCharacteristic(BLE_CHAR);
+  try { await ch.startNotifications(); } catch(e){}
+  setTransport({
+    kind:"ble", name: bleDevice.name || "BLE MIDI device",
+    send: async b => {
+      const p = blePacket(b);
+      if (ch.writeValueWithoutResponse) await ch.writeValueWithoutResponse(p);
+      else await ch.writeValue(p);
+    },
+    close: () => { try { bleDevice.gatt.disconnect(); } catch(e){} }
+  });
+}
+let bleRetrying = false;
+async function onBleDrop(){
+  if (!transport || transport.kind !== "ble") return;
+  setTransport(null);
+  setStatus("Bluetooth dropped. Trying to reconnect…", true);
+  if (bleRetrying) return;
+  bleRetrying = true;
+  try {
+    await sleep(700);
+    await openBle();
+  } catch(e){
+    setStatus("Bluetooth disconnected. Press Bluetooth to reconnect.", true);
+  }
+  bleRetrying = false;
+}
+
+function disconnect(){
+  const t = transport;
+  transport = null;
+  if (t && t.kind === "ble") t.close();
+  renderConnection();
+  setStatus("Disconnected.");
+}
+
+$("btnUsb").addEventListener("click", connectUsb);
+$("btnBle").addEventListener("click", connectBle);
+$("btnDisc").addEventListener("click", disconnect);
+$("badge").addEventListener("click", () => {
+  document.body.classList.toggle("show-conn");
+  $("connPlate").scrollIntoView({block:"nearest"});
+});
+
+/* ------------------------------------------------------------------
+   Sending
+------------------------------------------------------------------ */
+const queue = [];
+let pumping = false;
+async function pump(){
+  if (pumping) return;
+  pumping = true;
+  while (queue.length){
+    const bytes = queue.shift();
+    if (!transport) { queue.length = 0; break; }
+    try { await transport.send(bytes); }
+    catch(e){ setStatus("Send failed: " + (e && e.message ? e.message : e), true); }
+    await sleep(8);
+  }
+  pumping = false;
+}
+function needConnection(){
+  if (transport) return true;
+  setStatus("Not connected. Connect with USB-C or Bluetooth first.", true);
+  const p = $("connPlate");
+  p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash");
+  p.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block:"nearest"});
+  return false;
+}
+function queueBytes(bytes){ queue.push(bytes); pump(); }
+function queueCC(control, value){
+  const { ch, cc } = cfg[control.id];
+  queueBytes([0xB0 | (ch - 1), cc & 0x7F, value & 0x7F]);
+}
+function haptic(){ if (navigator.vibrate) navigator.vibrate(8); }
+function sendCC(control, value){
+  if (locked || !needConnection()) return false;
+  queueCC(control, value);
+  const { ch, cc } = cfg[control.id];
+  setLast("Sent channel " + ch + ", CC " + cc + ", value " + value + " (" + control.name + ")");
+  haptic();
+  return true;
+}
+function sendAllState(){
+  if (!needConnection()) return 0;
+  let n = 0;
+  for (const c of ALL){
+    if (state[c.id] === null) continue;
+    queueCC(c, valueFor(c, state[c.id])); n++;
+  }
+  return n;
+}
+function valueFor(control, st){
+  if (control.type === "toggle") return st ? control.on : control.off;
+  return control.options[st][1];
+}
+
+/* ------------------------------------------------------------------
+   UI
+------------------------------------------------------------------ */
+const keyEls = {};  // id -> array of buttons
+
+function buildUi(){
+  const host = $("sections");
+  const COL_OF = {"HF Comp":0,"High pass filter":0,"Low pass filter":0,"Impulse responses":1,"Tremolo":1,"Reverb":2};
+  const cols = [0,1,2].map(() => { const d = document.createElement("div"); d.className = "col"; host.appendChild(d); return d; });
+  for (const [si, sec] of SECTIONS.entries()){
+    const plate = document.createElement("section");
+    plate.className = "plate";
+    const hid = "h-" + sec.title.replace(/\W+/g,"-").toLowerCase();
+    plate.setAttribute("aria-labelledby", hid);
+    plate.innerHTML = '<h2 id="' + hid + '">' + sec.title + '</h2>';
+    for (const c of sec.controls){
+      const row = document.createElement("div");
+      row.className = "row";
+      if (c.type === "toggle"){
+        row.classList.add("toggle-row");
+        const b = makeKey(c.label);
+        b.addEventListener("click", () => {
+          const next = !state[c.id];
+          if (sendCC(c, valueFor(c, next))){ state[c.id] = next; saveStore(); paint(); }
+        });
+        keyEls[c.id] = [b];
+        row.appendChild(b);
+      } else {
+        if (c.label){
+          const l = document.createElement("div"); l.className = "row-label"; l.textContent = c.label; row.appendChild(l);
+        }
+        const keys = document.createElement("div");
+        keys.className = "keys" + (c.options.length >= 5 ? " many" : "");
+        keys.style.gridTemplateColumns = "repeat(" + c.options.length + ",1fr)";
+        keys.setAttribute("role","group");
+        keys.setAttribute("aria-label", c.name);
+        keyEls[c.id] = c.options.map((o, i) => {
+          const b = makeKey(o[0]);
+          b.addEventListener("click", () => {
+            if (sendCC(c, valueFor(c, i))){ state[c.id] = i; saveStore(); paint(); }
+          });
+          keys.appendChild(b);
+          return b;
+        });
+        row.appendChild(keys);
+      }
+      plate.appendChild(row);
+    }
+    plate.style.order = si + 1;
+    cols[COL_OF[sec.title]].appendChild(plate);
+  }
+}
+function makeKey(text){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "key"; b.setAttribute("aria-pressed","false");
+  const j = document.createElement("span"); j.className = "jewel"; j.setAttribute("aria-hidden","true");
+  const t = document.createElement("span"); t.textContent = text;
+  b.append(j, t);
+  return b;
+}
+function paint(){
+  for (const c of ALL){
+    const els = keyEls[c.id];
+    if (c.type === "toggle") els[0].setAttribute("aria-pressed", String(state[c.id] === true));
+    else els.forEach((b,i) => b.setAttribute("aria-pressed", String(state[c.id] === i)));
+  }
+  paintPresets();
+}
+
+/* assignments table */
+function buildAssign(){
+  const body = $("assignBody");
+  body.innerHTML = "";
+  for (const c of ALL){
+    const tr = document.createElement("tr");
+    const n = document.createElement("td"); n.textContent = c.name;
+    const tdCh = document.createElement("td");
+    const sel = document.createElement("select");
+    sel.setAttribute("aria-label", c.name + " channel");
+    for (let i=1;i<=16;i++){ const o=document.createElement("option"); o.value=i; o.textContent=i; sel.appendChild(o); }
+    sel.value = cfg[c.id].ch;
+    sel.addEventListener("change", () => { cfg[c.id].ch = +sel.value; saveStore(); });
+    tdCh.appendChild(sel);
+    const tdCc = document.createElement("td");
+    const inp = document.createElement("input");
+    inp.type = "number"; inp.min = 0; inp.max = 127; inp.inputMode = "numeric";
+    inp.setAttribute("aria-label", c.name + " CC number");
+    inp.value = cfg[c.id].cc;
+    inp.addEventListener("change", () => {
+      const v = clamp(parseInt(inp.value,10) || 0, 0, 127);
+      inp.value = v; cfg[c.id].cc = v; saveStore();
+    });
+    tdCc.appendChild(inp);
+    tr.append(n, tdCh, tdCc);
+    body.appendChild(tr);
+  }
+}
+
+$("btnReset").addEventListener("click", () => {
+  for (const c of ALL) cfg[c.id] = { cc: c.cc, ch: c.ch };
+  saveStore(); buildAssign();
+  $("last").textContent = "MIDI assignments restored to the template defaults.";
+});
+$("btnClear").addEventListener("click", () => {
+  for (const c of ALL) state[c.id] = null;
+  saveStore(); paint();
+  $("last").textContent = "Lamps cleared. Nothing was sent to the pedal.";
+});
+$("btnSendAll").addEventListener("click", () => {
+  if (locked || !needConnection()) return;
+  const n = sendAllState();
+  setLast(n ? ("Sent " + n + " settings to the pedal.") : "Nothing to send yet. Tap a control first.");
+});
+
+/* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------
+   Presets
+------------------------------------------------------------------ */
+function snapshot(){ return sanitizeState(state); }
+function hasAnySet(s){ return ALL.some(c => s[c.id] !== null); }
+function presetMatches(p){
+  let any = false;
+  for (const c of ALL){
+    const v = p.state[c.id];
+    if (v === null) continue;
+    any = true;
+    if (state[c.id] !== v) return false;
+  }
+  return any;
+}
+function paintPresets(){
+  presetBtns.forEach(([p, b]) => b.setAttribute("aria-pressed", String(presetMatches(p))));
+}
+function presetMsg(t){ $("presetMsg").textContent = t; }
+function renderPresets(){
+  const list = $("presetList");
+  list.innerHTML = ""; presetBtns = [];
+  $("presetEmpty").hidden = presets.length > 0;
+  $("presetsPlate").classList.toggle("empty", presets.length === 0);
+  for (const p of presets){
+    const b = makeKey(p.name);
+    b.addEventListener("click", () => recallPreset(p));
+    list.appendChild(b);
+    presetBtns.push([p, b]);
+  }
+  const m = $("manageList");
+  m.innerHTML = "";
+  for (const p of presets){
+    const row = document.createElement("div"); row.className = "prow";
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.maxLength = 24; inp.value = p.name; inp.setAttribute("aria-label", "Name of preset " + p.name);
+    inp.addEventListener("change", () => {
+      p.name = inp.value.trim().slice(0,24) || p.name; saveStore(); renderPresets();
+    });
+    const upd = document.createElement("button");
+    upd.type = "button"; upd.className = "btn small"; upd.textContent = "Update";
+    upd.setAttribute("aria-label", "Overwrite " + p.name + " with the current controls");
+    upd.addEventListener("click", () => {
+      const s = snapshot();
+      if (!hasAnySet(s)){ presetMsg("Set at least one control first."); return; }
+      p.state = s; saveStore(); renderPresets(); presetMsg("Updated " + p.name + ".");
+    });
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "btn quiet small"; del.textContent = "Delete";
+    del.setAttribute("aria-label", "Delete " + p.name);
+    del.addEventListener("click", () => {
+      if (!confirm("Delete the preset “" + p.name + "”?")) return;
+      presets = presets.filter(x => x !== p); saveStore(); renderPresets(); presetMsg("Deleted.");
+    });
+    row.append(inp, upd, del);
+    m.appendChild(row);
+  }
+  paintPresets();
+}
+function recallPreset(p){
+  if (locked || !needConnection()) return;
+  let n = 0;
+  for (const c of ALL){
+    const v = p.state[c.id];
+    if (v === null) continue;
+    state[c.id] = v;
+    queueCC(c, valueFor(c, v)); n++;
+  }
+  saveStore(); paint(); haptic();
+  setLast("Recalled “" + p.name + "”: sent " + n + " settings.");
+}
+$("btnSavePreset").addEventListener("click", () => {
+  const s = snapshot();
+  if (!hasAnySet(s)){ presetMsg("Set at least one control first, then save."); return; }
+  if (presets.length >= MAX_PRESETS){ presetMsg("The limit is " + MAX_PRESETS + " presets. Delete one first."); return; }
+  const name = $("presetName").value.trim().slice(0,24) || ("Preset " + (presets.length + 1));
+  presets.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), name, state: s });
+  $("presetName").value = "";
+  saveStore(); renderPresets(); presetMsg("Saved “" + name + "”.");
+});
+$("btnExport").addEventListener("click", () => {
+  if (!presets.length){ presetMsg("There are no presets to export."); return; }
+  const data = JSON.stringify({ app: "imperial-remote", version: 1, presets: presets.map(p => ({ name: p.name, state: p.state })) }, null, 2);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+  a.download = "imperial-presets.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  presetMsg("Exported " + presets.length + " presets.");
+});
+$("btnImport").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    const list = (Array.isArray(obj) ? obj : obj.presets);
+    if (!Array.isArray(list)) throw new Error("no presets found");
+    const room = MAX_PRESETS - presets.length;
+    const added = list.map(sanitizePreset).filter(p => p && hasAnySet(p.state)).slice(0, Math.max(0, room));
+    added.forEach(p => { p.id = Date.now().toString(36) + Math.random().toString(36).slice(2,6); });
+    presets.push(...added);
+    saveStore(); renderPresets();
+    presetMsg(added.length ? ("Imported " + added.length + " presets.") : "Nothing was imported. The file had no usable presets, or the list is full.");
+  } catch(err){
+    presetMsg("That file could not be read as a presets file.");
+  }
+});
+
+/* ------------------------------------------------------------------
+   MIDI test
+------------------------------------------------------------------ */
+function fillChannels(sel, value){
+  sel.innerHTML = "";
+  for (let i = 1; i <= 16; i++){ const o = document.createElement("option"); o.value = i; o.textContent = i; sel.appendChild(o); }
+  sel.value = value;
+}
+function syncTestUi(){
+  const isPc = $("tType").value === "pc";
+  $("tD1Label").textContent = isPc ? "Program (0 to 127)" : "Controller (0 to 127)";
+  $("tD2Wrap").hidden = isPc;
+  $("tSliderWrap").hidden = isPc;
+}
+function sendTest(){
+  if (locked || !needConnection()) return;
+  const ch = +$("tCh").value, d1 = clamp(parseInt($("tD1").value,10) || 0, 0, 127), d2 = clamp(parseInt($("tD2").value,10) || 0, 0, 127);
+  if ($("tType").value === "pc"){
+    queueBytes([0xC0 | (ch - 1), d1]);
+    setLast("Test: program change " + d1 + " on channel " + ch);
+  } else {
+    queueBytes([0xB0 | (ch - 1), d1, d2]);
+    setLast("Test: channel " + ch + ", CC " + d1 + ", value " + d2);
+  }
+}
+$("tType").addEventListener("change", syncTestUi);
+$("tSend").addEventListener("click", sendTest);
+$("tSlider").addEventListener("input", e => { $("tD2").value = e.target.value; if ($("tLive").checked) sendTest(); });
+$("tD2").addEventListener("input", e => { $("tSlider").value = clamp(parseInt(e.target.value,10) || 0, 0, 127); });
+
+/* ------------------------------------------------------------------
+   Stage mode and lock
+------------------------------------------------------------------ */
+function applyStage(){
+  document.body.classList.toggle("stage", settings.stage);
+  $("btnStage").setAttribute("aria-pressed", String(settings.stage));
+  $("btnLock").hidden = !settings.stage;
+}
+$("btnStage").addEventListener("click", () => {
+  if (locked) return;
+  settings.stage = !settings.stage; saveStore(); applyStage();
+  window.scrollTo(0, 0);
+});
+function setLocked(v){
+  locked = v;
+  document.body.classList.toggle("locked", v);
+  const b = $("btnLock");
+  b.textContent = v ? "Hold to unlock" : "Lock";
+  b.style.setProperty("--p", 0);
+  $("btnStage").disabled = v;
+  setLast(v ? "Locked. Press and hold the lock button for one second to unlock." : "Unlocked.");
+}
+let holdRaf = 0, holdStart = 0, justUnlocked = false;
+function holdTick(){
+  const p = Math.min(1, (performance.now() - holdStart) / 1000);
+  $("btnLock").style.setProperty("--p", p);
+  if (p >= 1){
+    stopHold(); justUnlocked = true; setTimeout(() => justUnlocked = false, 500);
+    setLocked(false);
+  } else holdRaf = requestAnimationFrame(holdTick);
+}
+function startHold(){ if (!locked || holdRaf) return; holdStart = performance.now(); holdRaf = requestAnimationFrame(holdTick); }
+function stopHold(){ cancelAnimationFrame(holdRaf); holdRaf = 0; if (locked) $("btnLock").style.setProperty("--p", 0); }
+(() => {
+  const b = $("btnLock");
+  b.addEventListener("pointerdown", startHold);
+  ["pointerup","pointerleave","pointercancel"].forEach(t => b.addEventListener(t, stopHold));
+  b.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) startHold(); });
+  b.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") stopHold(); });
+  b.addEventListener("contextmenu", e => e.preventDefault());
+  b.addEventListener("click", () => { if (!locked && !justUnlocked) setLocked(true); });
+})();
+
+/* ------------------------------------------------------------------
+   Options: auto send, keep awake, install, offline
+------------------------------------------------------------------ */
+let wakeLock = null;
+async function setWake(on){
+  if (!("wakeLock" in navigator)) return;
+  try {
+    if (on && !wakeLock){
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } else if (!on && wakeLock){
+      await wakeLock.release(); wakeLock = null;
+    }
+  } catch(e){ wakeLock = null; }
+}
+document.addEventListener("visibilitychange", () => {
+  if (settings.wake && document.visibilityState === "visible" && !wakeLock) setWake(true);
+});
+document.addEventListener("pointerdown", () => { if (settings.wake && !wakeLock) setWake(true); });
+
+$("optAuto").addEventListener("change", e => { settings.autoSend = e.target.checked; saveStore(); });
+$("optWake").addEventListener("change", e => { settings.wake = e.target.checked; saveStore(); setWake(settings.wake); });
+
+let installEvent = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; $("btnInstall").hidden = false; });
+window.addEventListener("appinstalled", () => { installEvent = null; $("btnInstall").hidden = true; });
+$("btnInstall").addEventListener("click", async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  try { await installEvent.userChoice; } catch(e){}
+  installEvent = null; $("btnInstall").hidden = true;
+});
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+/* ------------------------------------------------------------------ */
+loadStore();
+buildUi();
+buildAssign();
+fillChannels($("tCh"), 1);
+$("optAuto").checked = settings.autoSend;
+$("optWake").checked = settings.wake;
+if (!("wakeLock" in navigator)){
+  $("optWake").disabled = true;
+  $("wakeNote").textContent = "Not supported in this browser.";
+}
+syncTestUi();
+renderPresets();
+applyStage();
+paint();
+renderConnection();
+if (settings.wake) setWake(true);
+
+if (!navigator.requestMIDIAccess && !navigator.bluetooth){
+  setStatus("This browser supports neither Web MIDI nor Web Bluetooth, so it cannot reach the pedal. On Android open this page in Chrome. See Connection help for iPhone.", true);
+  $("connPlate").querySelector("details").open = true;
+}
+</script>
+</body>
+</html>
